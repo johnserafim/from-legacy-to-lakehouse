@@ -1,0 +1,15 @@
+# Lakehouse: job-level parameters (Databricks Asset Bundle)
+resources:
+  jobs:
+    carga_folha:
+      name: carga_folha
+      parameters:
+        - name: dt_ref
+          default: "{{job.start_time.iso_date}}"   # run date, dynamic
+        - name: empresa
+          default: "10"
+      tasks:
+        - task_key: carga
+          notebook_task: { notebook_path: ../src/notebook.py }
+
+# Reprocess one day: "Run now with different parameters" -> dt_ref = 2026-12-01

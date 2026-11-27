@@ -1,0 +1,33 @@
+# Lakehouse: Databricks Asset Bundle job definition (Lakeflow Jobs)
+resources:
+  jobs:
+    carga_folha:
+      name: carga_folha
+      tasks:
+        - task_key: extrai_func
+          notebook_task: { notebook_path: ../src/extrai_func.py }
+          max_retries: 2
+          min_retry_interval_millis: 60000
+
+        - task_key: extrai_sind                # runs in parallel with extrai_func
+          notebook_task: { notebook_path: ../src/extrai_sind.py }
+          max_retries: 2
+
+        - task_key: transforma
+          depends_on:
+            - task_key: extrai_func
+            - task_key: extrai_sind
+          notebook_task: { notebook_path: ../src/transforma.py }
+
+        - task_key: carga_dw
+          depends_on:
+            - task_key: transforma
+          notebook_task: { notebook_path: ../src/carga_dw.py }
+
+        - task_key: alerta
+          depends_on:
+            - task_key: carga_dw
+          run_if: AT_LEAST_ONE_FAILED
+          notebook_task: { notebook_path: ../src/alerta.py }
+
+# Failed run? "Repair run" re-executes only what did not succeed.
